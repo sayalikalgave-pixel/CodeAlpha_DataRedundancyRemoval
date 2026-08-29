@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Redundancy Removal System</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f9;
+            color: #222;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+        }
+
+        /* =========================
+           FORM
+        ========================= */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #19a974;
+        }
+
+        .add-button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #19a974;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .add-button:hover {
+            background: #148c60;
+        }
+
+        /* =========================
+           MESSAGE
+        ========================= */
+
+        #message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .success {
+            background: #e8f7ef;
+            color: #147a4b;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #b42318;
+        }
+
+        /* =========================
+           STATISTICS
+        ========================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid #eee;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #19a974;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* =========================
+           TABLE
+        ========================= */
+
+        .records-title {
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #f7f7f7;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 650px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 20px auto;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th,
+            td {
+                padding: 8px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <h1>☁️ Data Redundancy Removal System</h1>
+
+    <p class="subtitle">
+        Add verified data and automatically prevent duplicate records.
+    </p>
+
+
+    <!-- =========================
+         ADD RECORD
+    ========================== -->
+
+    <div class="card">
+
+        <h2>Add New Record</h2>
+
+        <div class="form-grid">
+
+            <input
+                type="text"
+                id="name"
+                placeholder="Name"
+            >
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Email"
+            >
+
+            <input
+                type="text"
+                id="phone"
+                placeholder="Phone"
+            >
+
+            <input
+                type="text"
+                id="city"
+                placeholder="City"
+            >
+
+        </div>
+
+
+        <button
+            class="add-button"
+            onclick="addRecord()"
+        >
+            Add Record
+        </button>
+
+
+        <div id="message"></div>
+
+    </div>
+
+
+    <!-- =========================
+         STATISTICS
+    ========================== -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+
+            <div
+                class="stat-number"
+                id="total-records"
+            >
+                0
+            </div>
+
+            <div class="stat-label">
+                Total Unique Records
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-number">
+                ✓
+            </div>
+
+            <div class="stat-label">
+                Verified Data
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-number">
+                🛡️
+            </div>
+
+            <div class="stat-label">
+                Duplicate Protection
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         RECORDS
+    ========================== -->
+
+    <div class="card">
+
+        <h2 class="records-title">
+            Verified Unique Records
+        </h2>
+
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody id="records-body">
+
+                <tr>
+
+                    <td
+                        colspan="5"
+                        class="empty"
+                    >
+                        No records found.
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   ADD RECORD
+========================= */
+
+async function addRecord() {
+
+    const name =
+        document.getElementById("name").value.trim();
+
+    const email =
+        document.getElementById("email").value.trim();
+
+    const phone =
+        document.getElementById("phone").value.trim();
+
+    const city =
+        document.getElementById("city").value.trim();
+
+
+    if (!name || !email || !phone || !city) {
+
+        showMessage(
+            "Please fill all fields.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    try {
+
+        const response = await fetch(
+            "/add-record",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    city: city
+                })
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        if (data.success) {
+
+            showMessage(
+                data.message,
+                "success"
+            );
+
+
+            document.getElementById("name").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("phone").value = "";
+            document.getElementById("city").value = "";
+
+
+            await loadRecords();
+            await loadStats();
+
+        }
+
+        else {
+
+            showMessage(
+                data.message,
+                "error"
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Unable to connect to the server.",
+            "error"
+        );
+
+    }
+
+}
+
+
+/* =========================
+   SHOW MESSAGE
+========================= */
+
+function showMessage(text, type) {
+
+    const messageBox =
+        document.getElementById("message");
+
+    messageBox.textContent = text;
+
+    messageBox.className = type;
+
+    messageBox.style.display = "block";
+
+}
+
+
+/* =========================
+   LOAD RECORDS
+========================= */
+
+async function loadRecords() {
+
+    try {
+
+        const response =
+            await fetch("/records");
+
+        const records =
+            await response.json();
+
+
+        const tableBody =
+            document.getElementById("records-body");
+
+
+        tableBody.innerHTML = "";
+
+
+        if (records.length === 0) {
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty">
+                        No records found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+
+        records.forEach(function(record) {
+
+            const row =
+                document.createElement("tr");
+
+
+            row.innerHTML = `
+                <td>${record.id}</td>
+                <td>${record.name}</td>
+                <td>${record.email}</td>
+                <td>${record.phone}</td>
+                <td>${record.city}</td>
+            `;
+
+
+            tableBody.appendChild(row);
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Unable to load records:",
+            error
+        );
+
+    }
+
+}
+
+
+/* =========================
+   LOAD STATISTICS
+========================= */
+
+async function loadStats() {
+
+    try {
+
+        const response =
+            await fetch("/stats");
+
+
+        const data =
+            await response.json();
+
+
+        document.getElementById(
+            "total-records"
+        ).textContent =
+            data.total_records;
+
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Unable to load statistics:",
+            error
+        );
+
+    }
+
+}
+
+
+/* =========================
+   INITIAL LOAD
+========================= */
+
+window.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        loadRecords();
+        loadStats();
+
+    }
+);
+
+</script>
+
+</body>
+
+</html>
